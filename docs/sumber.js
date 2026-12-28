@@ -6,7 +6,8 @@ const JEDA = 5500; // GDELT membatasi kira-kira satu permintaan per 5 detik
 let terakhir = 0;
 
 export class GagalSumber extends Error {
-  constructor(pesan, saran = "") { super(pesan); this.saran = saran; }
+  // detail: catatan teknis tiap percobaan, supaya penyebabnya bisa dilacak dari layar.
+  constructor(pesan, saran = "", detail = null) { super(pesan); this.saran = saran; this.detail = detail; }
 }
 
 const rapikan = (s) => (s ?? "").replace(/\s+/g, " ").trim();
@@ -60,31 +61,79 @@ async function ambil(url, opsi = {}) {
   finally { clearTimeout(t); }
 }
 
-export async function ambilBerita(topik, rentang, kabari = () => {}) {
-  const q = susunKueri(topik);
-  if (q.replace(/[^\p{L}\p{N}]/gu, "").length < 3) throw new GagalSumber("Topiknya terlalu pendek.", "Pakai minimal 3 huruf.");
-  const p = new URLSearchParams({ mode: "artlist", format: "json", sort: "datedesc" });
-  let alamat;
+// GDELT membatasi permintaan dengan kode 429, dan jawaban itu tidak membawa izin CORS. Akibatnya
+// browser cuma bilang "gagal", persis seperti koneksi putus. Jadi dua-duanya dicoba ulang dengan jeda.
+export const JEDA_ULANG = [12000, 25000];
+let diblokirHalaman = false; // true kalau tempat halaman ini dibuka (misalnya pratinjau aplikasi) melarang akses internet
+globalThis.document?.addEventListener("securitypolicyviolation", (e) => { if (/connect-src|default-src/.test(e.effectiveDirective)) diblokirHalaman = true; });
+const simpanan = new Map(); // jawaban yang sama dipakai lagi selama 15 menit, sesuai Cache-Control GDELT
+
+async function panggilGdelt(nama, alamat, kabari, detail) {
+  const lama = simpanan.get(alamat);
+  if (lama && Date.now() - lama.waktu < 9e5) return lama.hasil;
+  for (let coba = 0; ; coba++) {
+    const sisa = terakhir + JEDA - Date.now();
+    if (sisa > 0) { kabari("Menunggu giliran, GDELT minta jeda 5 detik antar permintaan"); await tidur(sisa); }
+    kabari(`Mengambil berita dari GDELT (${nama})`);
+    terakhir = Date.now();
+    let catatan;
+    try {
+      const r = await ambil(alamat), teks = await r.text();
+      catatan = `kode ${r.status}, ${teks.length} huruf`;
+      if (r.ok && !/limit requests/i.test(teks.slice(0, 300))) {
+        detail.push({ nama, alamat, catatan });
+        const hasil = olahGdelt(teks);
+        simpanan.set(alamat, { waktu: Date.now(), hasil });
+        return hasil;
+      }
+      if (r.status !== 429 && r.status < 500 && !r.ok) { detail.push({ nama, alamat, catatan }); throw new GagalSumber(`GDELT menjawab dengan kode ${r.status}.`, "Coba kata lain.", detail); }
+    } catch (e) {
+      if (e instanceof GagalSumber) { e.detail = detail; throw e; }
+      catatan = e.name === "AbortError" ? "tidak dijawab dalam 30 detik" : `diblokir browser atau tidak tersambung (${e.message})`;
+    }
+    terakhir = Date.now();
+    detail.push({ nama, alamat, catatan });
+    await tidur(50);
+    if (diblokirHalaman) throw new GagalSumber("Halaman ini dibuka di pratinjau yang memblokir internet.", "Unduh berkasnya, lalu buka langsung di Chrome atau Edge.", detail);
+    if (globalThis.navigator?.onLine === false) throw new GagalSumber("Perangkat ini lagi tidak tersambung ke internet.", "Cek koneksinya, lalu coba lagi.", detail);
+    if (coba >= JEDA_ULANG.length) {
+      throw new GagalSumber("GDELT belum mau menjawab setelah 3 kali dicoba.",
+        "Biasanya karena GDELT lagi membatasi permintaan. Tunggu beberapa menit, lalu coba lagi. Kalau tautan di bawah bisa dibuka tapi pencarian tetap gagal, berarti halaman ini yang diblokir.", detail);
+    }
+    const jeda = JEDA_ULANG[coba];
+    kabari(`GDELT belum menjawab, dicoba lagi dalam ${Math.round(jeda / 1000)} detik (percobaan ${coba + 2} dari ${JEDA_ULANG.length + 1})`);
+    await tidur(jeda);
+  }
+}
+
+export function alamatGdelt(topik, rentang) {
+  const p = new URLSearchParams({ mode: "artlist", format: "json", sort: "datedesc" }), q = susunKueri(topik);
   if (rentang === "3bulan") {
     // DOC API mencari di terjemahan Inggris, makanya paling cocok untuk nama orang, lembaga, atau istilah.
     p.set("query", `${q} sourcelang:indonesian`); p.set("maxrecords", "250"); p.set("timespan", "3months");
-    alamat = `${GDELT}/doc/doc?${p}`;
-  } else {
-    // Context API mencari kata aslinya di isi berita berbahasa Indonesia, maksimal 72 jam ke belakang.
-    p.set("query", q); p.set("maxrecords", "200"); p.set("timespan", "72h"); p.set("searchlang", "indonesian");
-    alamat = `${GDELT}/context/context?${p}`;
+    return `${GDELT}/doc/doc?${p}`;
   }
-  const sisa = terakhir + JEDA - Date.now();
-  if (sisa > 0) { kabari("Menunggu giliran, GDELT minta jeda 5 detik antar pencarian"); await tidur(sisa); }
-  kabari("Mengambil berita dari GDELT");
-  terakhir = Date.now();
-  let r;
-  try { r = await ambil(alamat); }
-  catch { throw new GagalSumber("GDELT tidak bisa dihubungi dari browser ini.", "Bisa karena koneksi, karena halaman ini dibuka di pratinjau yang memblokir internet, atau karena GDELT lagi membatasi. Tunggu 10 detik lalu coba lagi."); }
-  terakhir = Date.now();
-  if (r.status === 429) throw new GagalSumber("GDELT lagi membatasi permintaan.", "Tunggu sekitar 10 detik, lalu coba lagi.");
-  if (!r.ok) throw new GagalSumber(`GDELT menjawab dengan kode ${r.status}.`, "Coba lagi beberapa menit lagi.");
-  return olahGdelt(await r.text());
+  // Context API mencari kata aslinya di isi berita berbahasa Indonesia, maksimal 72 jam ke belakang.
+  p.set("query", q); p.set("maxrecords", "200"); p.set("timespan", "72h"); p.set("searchlang", "indonesian");
+  return `${GDELT}/context/context?${p}`;
+}
+
+// Balikin juga rentang yang akhirnya dipakai: kalau 3 hari terlalu sepi, otomatis pindah ke 3 bulan.
+export async function ambilBerita(topik, rentang, kabari = () => {}, minimal = 20) {
+  if (susunKueri(topik).replace(/[^\p{L}\p{N}]/gu, "").length < 3) throw new GagalSumber("Topiknya terlalu pendek.", "Pakai minimal 3 huruf.");
+  const detail = [], NAMA = { "3hari": "3 hari terakhir", "3bulan": "3 bulan terakhir" };
+  const ambilRentang = (r) => panggilGdelt(NAMA[r], alamatGdelt(topik, r), kabari, detail);
+  if (rentang === "3bulan") return { ...(await ambilRentang("3bulan")), rentang, detail };
+  let pendek = null, galat = null;
+  try { pendek = await ambilRentang("3hari"); } catch (e) { galat = e; }
+  if (pendek && pendek.butir.length >= minimal) return { ...pendek, rentang, detail };
+  // Kalau GDELT-nya memang lagi tidak menjawab, jangan ditambah permintaan lagi.
+  if (galat && /belum mau menjawab/.test(galat.message)) throw galat;
+  try {
+    const panjang = await ambilRentang("3bulan");
+    if (!pendek || panjang.butir.length > pendek.butir.length) return { ...panjang, rentang: "3bulan", dialihkan: true, detail };
+  } catch (e) { if (!pendek?.butir.length) throw galat ?? e; }
+  return { ...(pendek ?? { butir: [], kembar: 0 }), rentang, detail };
 }
 
 export async function youtubeSiap() {

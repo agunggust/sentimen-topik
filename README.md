@@ -54,8 +54,10 @@ Komentar politik adalah titik terlemahnya. Hasil untuk topik kebijakan dan polit
 | Penyedia | [GDELT Project](https://www.gdeltproject.org/) | [YouTube Data API v3](https://developers.google.com/youtube/v3/determine_quota_cost) |
 | Kunci API | Tidak perlu | Perlu, disimpan di server |
 | Jangkauan | 3 hari (mencari kata asli di isi berita) atau 3 bulan (mencari di terjemahan Inggris) | 6 video paling relevan dalam setahun, sampai 100 komentar per video |
-| Batas | Sekitar 1 permintaan per 5 detik | 100 pencarian per hari |
+| Batas | 1 permintaan per 5 detik, kadang lebih ketat | 100 pencarian per hari |
 | Artinya | Nada judul yang ditulis media, **bukan pendapat masyarakat** | Pendapat orang yang berkomentar di video itu, bukan seluruh masyarakat |
+
+GDELT sering menolak permintaan dengan kode 429, dan jawaban itu tidak membawa izin CORS, jadi di browser kelihatan seperti koneksi putus. Aplikasi mencoba ulang sampai 3 kali dengan jeda, menyimpan jawaban selama 15 menit, dan menampilkan detail teknisnya kalau tetap gagal. Kalau berita 3 hari terakhir kurang dari 20, pencarian otomatis diperluas ke 3 bulan.
 
 ## Cara kerjanya
 

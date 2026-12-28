@@ -65,3 +65,5 @@ legend{float:none;margin:8px 0 0}
 }
 @media (max-width:420px){.cari{flex-direction:column}}
 @media (forced-colors:active){.batang span,i{forced-color-adjust:none}}
+details{margin-top:12px;font-size:.875rem;color:var(--redup)}
+summary{cursor:pointer;padding:4px 0}

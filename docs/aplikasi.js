@@ -32,15 +32,20 @@ function perbaruiKeterangan() {
   $("f-rentang").hidden = !berita;
   let t;
   if (!berita) t = "Sampai 100 komentar teratas dari tiap video, dari 6 video paling relevan dalam setahun terakhir.";
-  else if (nilai("rentang") === "3hari") t = "Mencari kata aslinya di isi berita berbahasa Indonesia. Maksimal 200 berita.";
+  else if (nilai("rentang") === "3hari") t = "Mencari kata aslinya di isi berita berbahasa Indonesia. Kalau terlalu sedikit, otomatis diperluas ke 3 bulan. Kadang butuh sampai 1 menit karena GDELT membatasi permintaan.";
   else t = "Mencari lewat terjemahan Inggris buatan GDELT, jadi paling cocok untuk nama orang, lembaga, atau kata dalam bahasa Inggris. Maksimal 250 berita.";
   if (berita && !adaYoutube) t += " Komentar YouTube belum aktif di halaman ini karena butuh server dengan kunci API.";
   $("ket-sumber").textContent = t;
 }
 
 function tampilStatus(t) { status.hidden = !t; status.textContent = t ? t + "..." : ""; }
-function tampilGagal(judul, saran) {
-  gagal.replaceChildren(el("strong", {}, judul), ...(saran ? [el("p", {}, saran)] : []));
+function rincianTeknis(detail) {
+  if (!detail?.length) return [];
+  return [el("details", {}, el("summary", {}, "Detail teknis"), el("ul", {}, ...detail.map((d) =>
+    el("li", {}, `${d.nama}: ${d.catatan}. `, el("a", { href: d.alamat, target: "_blank", rel: "noopener" }, "Buka permintaannya di GDELT")))))];
+}
+function tampilGagal(judul, saran, detail) {
+  gagal.replaceChildren(el("strong", {}, judul), ...(saran ? [el("p", {}, saran)] : []), ...rincianTeknis(detail));
   gagal.hidden = false;
 }
 
@@ -75,14 +80,15 @@ function tampilHasil(k, saring) {
   const r = ringkas(pakai.map((b) => b.kelas)), persen = persenBulat(r.porsi);
   const nSumber = new Set(pakai.map((b) => b.sumber)).size;
   const catatan = [];
+  if (k.dialihkan) catatan.push("berita 3 hari terakhir terlalu sedikit, jadi diperluas ke 3 bulan");
   if (k.kembar) catatan.push(`${angka.format(k.kembar)} teks kembar dihitung sekali`);
   if (k.takTerbaca) catatan.push(`${angka.format(k.takTerbaca)} teks tidak dihitung karena tidak ada kata yang dikenal model`);
   const isi = [
     el("h2", { className: "vonis" }, r.kalimat),
     el("p", { className: "lingkup" }, `Topik "${k.topik}": ${angka.format(r.n)} ${NAMA[k.sumber]} dari ${angka.format(nSumber)} ${k.sumber === "berita" ? "media" : "video"}, ${rentangWaktu(pakai)}.` +
-      (catatan.length ? ` ${catatan.join(", ")}.` : "")),
+      (catatan.length ? " " + catatan.map((c) => c[0].toUpperCase() + c.slice(1) + ".").join(" ") : "")),
   ];
-  if (r.jenis === "sedikit") isi.push(el("p", { className: "lingkup" }, `Aplikasi ini baru menyimpulkan kalau ada minimal ${MIN_SAMPEL} teks. ` + (k.sumber === "berita" && k.rentang === "3hari" ? "Coba kata yang lebih umum atau rentang 3 bulan." : "Coba kata yang lebih umum.")));
+  if (r.jenis === "sedikit") isi.push(el("p", { className: "lingkup" }, `Aplikasi ini baru menyimpulkan kalau ada minimal ${MIN_SAMPEL} teks. ` + "Coba kata yang lebih umum."));
   if (r.n) {
     const nama = (i) => LABEL[i][0].toUpperCase() + LABEL[i].slice(1);
     const bar = el("div", { className: "batang", role: "img", ariaLabel: LABEL.map((l, i) => `${l} ${persen[i]} persen`).join(", ") });
@@ -104,26 +110,28 @@ function tampilHasil(k, saring) {
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const topik = $("topik").value.replace(/\s+/g, " ").trim(), sumber = nilai("sumber"), rentang = nilai("rentang");
+  const topik = $("topik").value.replace(/\s+/g, " ").trim(), sumber = nilai("sumber");
+  let rentang = nilai("rentang");
   if (!topik) return;
   const nomor = ++urutan;
   gagal.hidden = hasil.hidden = true; $("kirim").disabled = true;
   try {
     const siapModel = muatModel(sumber);
-    const { butir, kembar } = sumber === "berita" ? await ambilBerita(topik, rentang, tampilStatus) : await ambilKomentar(topik, tampilStatus);
+    const { butir, kembar, dialihkan, detail, rentang: dipakai } = sumber === "berita" ? await ambilBerita(topik, rentang, tampilStatus, MIN_SAMPEL) : await ambilKomentar(topik, tampilStatus);
+    rentang = dipakai ?? rentang;
     const m = await siapModel;
     if (nomor !== urutan) return;
     if (!butir.length) {
-      tampilGagal(`Tidak ada ${NAMA[sumber]} yang ketemu untuk "${topik}".`, sumber === "berita" && rentang === "3hari" ? "Coba kata lain, ejaan lain, atau rentang 3 bulan." : "Coba kata lain atau ejaan lain.");
+      tampilGagal(`Tidak ada ${NAMA[sumber]} yang ketemu untuk "${topik}".`, "Coba kata lain, ejaan lain, atau nama lembaga dan tokohnya.", detail);
       return;
     }
     const dinilai = butir.map((b) => ({ ...b, ...m.tebak(b.teks) })).filter((b) => b.kelas !== undefined);
-    tampilHasil({ topik, sumber, rentang, butir: dinilai, kembar, takTerbaca: butir.length - dinilai.length, kata: kunciTeks(susunKueri(topik)).split(" ").filter(Boolean) }, false);
+    tampilHasil({ topik, sumber, rentang, butir: dinilai, kembar, dialihkan, takTerbaca: butir.length - dinilai.length, kata: kunciTeks(susunKueri(topik)).split(" ").filter(Boolean) }, false);
     hasil.focus({ preventScroll: true });
     hasil.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   } catch (err) {
     if (!(err instanceof GagalSumber)) console.error(err);
-    tampilGagal(err instanceof GagalSumber ? err.message : "Ada yang error di aplikasi ini.", err.saran ?? "Muat ulang halaman, lalu coba lagi.");
+    tampilGagal(err instanceof GagalSumber ? err.message : "Ada yang error di aplikasi ini.", err.saran ?? "Muat ulang halaman, lalu coba lagi.", err.detail ?? null);
   } finally { tampilStatus(""); $("kirim").disabled = false; }
 });
 form.addEventListener("change", perbaruiKeterangan);
