@@ -1,20 +1,19 @@
-# Tarik berita terbaru lalu terbitkan ulang halamannya di GitHub Pages.
-# Jalan kalau dipencet manual dari tab Actions. Buat jadwal otomatis, aktifkan dua baris "schedule" di bawah.
+# Tarik berita terbaru tiap 6 jam, lalu terbitkan ulang halamannya di GitHub Pages.
+# Selama Pages belum dinyalakan, beritanya tetap ditarik dan disimpan, tapi langkah terbit dilewati.
 name: Perbarui berita dan terbitkan
 on:
   workflow_dispatch:
-  # schedule:
-  #   - cron: "15 */6 * * *"
+  schedule:
+    - cron: "15 */6 * * *"   # UTC, jadi 01.15, 07.15, 13.15, dan 19.15 WIB
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency: { group: pages }
 jobs:
-  terbit:
+  tarik:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
+    outputs:
+      pages: ${{ steps.cek.outputs.pages }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,7 +21,21 @@ jobs:
       - uses: actions/cache@v4   # simpan arsip supaya berikutnya cuma mengambil yang baru
         with: { path: docs/data, key: "data-${{ github.run_id }}", restore-keys: data- }
       - run: python tarik.py
-      - uses: actions/upload-pages-artifact@v3
+      - id: cek
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          ada=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)
+          echo "pages=$ada" >> "$GITHUB_OUTPUT"
+          [ "$ada" = true ] || echo "::notice::GitHub Pages belum dinyalakan, jadi langkah terbit dilewati."
+      - if: steps.cek.outputs.pages == 'true'
+        uses: actions/upload-pages-artifact@v3
         with: { path: docs }
+  terbit:
+    needs: tarik
+    if: needs.tarik.outputs.pages == 'true'
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
+    steps:
       - id: pages
         uses: actions/deploy-pages@v4

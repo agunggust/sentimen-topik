@@ -83,7 +83,7 @@ Buka http://localhost:8000. Jalankan `tarik.py` lagi kapan pun untuk mengambil b
 
 ### Taruh online
 
-`.github/workflows/perbarui.yml` menarik berita dan menerbitkan halamannya ke GitHub Pages. Di Settings > Pages pilih sumber "GitHub Actions", lalu jalankan dari tab Actions. Jadwal otomatisnya masih dimatikan. Alur ini belum pernah dijalankan.
+`.github/workflows/perbarui.yml` menarik berita dan menerbitkan halamannya ke GitHub Pages. Alurnya jalan otomatis tiap 6 jam, atau manual dari tab Actions. Supaya halamannya terbit, buka Settings > Pages dan pilih sumber "GitHub Actions". Sebelum itu, beritanya tetap ditarik tapi langkah terbitnya dilewati. Di repo publik, GitHub mematikan jadwal kalau 60 hari tidak ada aktivitas.
 
 ### Komentar YouTube (opsional)
 
