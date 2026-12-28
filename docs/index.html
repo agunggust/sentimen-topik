@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sentimen Topik</title>
-<meta name="description" content="Tulis topik, lihat nada berita dan komentarnya: positif, netral, atau negatif.">
+<meta name="claude:search" content="Aplikasi analisis sentimen berita Indonesia. Tulis satu topik, lalu lihat berapa judul berita yang positif, netral, dan negatif, lengkap dengan contoh dan tautan sumbernya. Data dari arsip GDELT 30 hari.">
+<meta name="description" content="Tulis topik, lihat apakah judul beritanya mayoritas positif, netral, atau negatif.">
 <link rel="stylesheet" href="gaya.css">
 </head>
 <body>
 <main>
   <header>
     <h1>Sentimen Topik</h1>
-    <p>Tulis topik apa saja. Datanya ditarik saat itu juga, lalu dinilai positif, netral, atau negatif.</p>
+    <p>Tulis topik apa saja. Aplikasi ini mengumpulkan judul beritanya, lalu menghitung berapa yang positif, netral, dan negatif.</p>
   </header>
 
   <form id="form">
@@ -28,8 +29,8 @@
       </fieldset>
       <fieldset id="f-rentang">
         <legend>Rentang</legend>
-        <label><input type="radio" name="rentang" value="3hari" checked> 3 hari terakhir</label>
-        <label><input type="radio" name="rentang" value="3bulan"> 3 bulan terakhir</label>
+        <label><input type="radio" name="rentang" value="7" checked> 7 hari terakhir</label>
+        <label><input type="radio" name="rentang" value="30"> 30 hari terakhir</label>
       </fieldset>
     </div>
     <p class="kecil" id="ket-sumber"></p>
@@ -41,9 +42,9 @@
 
   <section class="catatan">
     <h2>Cara baca hasilnya</h2>
-    <p><b>Judul berita bukan pendapat masyarakat.</b> Yang dinilai adalah nada judul yang ditulis media. Untuk pendapat orang, pakai komentar YouTube, itu pun cuma mewakili orang yang berkomentar di beberapa video teratas.</p>
+    <p><b>Judul berita bukan pendapat masyarakat.</b> Yang dinilai adalah kabar di judul yang ditulis media. Untuk pendapat orang, pakai komentar YouTube, itu pun cuma mewakili orang yang berkomentar di beberapa video teratas.</p>
     <p id="ket-model"></p>
-    <p class="kecil">Berita: <a href="https://www.gdeltproject.org/" rel="noopener">GDELT Project</a>. Komentar: YouTube, tunduk pada <a href="https://www.youtube.com/t/terms" rel="noopener">Ketentuan Layanan YouTube</a> dan <a href="https://policies.google.com/privacy" rel="noopener">Kebijakan Privasi Google</a>. Penilaian sentimen dibuat oleh aplikasi ini, bukan oleh GDELT atau YouTube. Topik dan hasil pencarian tidak disimpan.</p>
+    <p class="kecil">Berita: <a href="https://www.gdeltproject.org/" rel="noopener">GDELT Project</a>. Komentar (kalau aktif): YouTube, tunduk pada <a href="https://www.youtube.com/t/terms" rel="noopener">Ketentuan Layanan YouTube</a> dan <a href="https://policies.google.com/privacy" rel="noopener">Kebijakan Privasi Google</a>. Penilaian sentimen dibuat oleh aplikasi ini, bukan oleh GDELT atau YouTube. Topik yang dicari tidak disimpan.</p>
   </section>
 </main>
 <script type="module" src="aplikasi.js"></script>

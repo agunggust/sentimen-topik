@@ -1,9 +1,6 @@
-// Ambil data langsung waktu pengunjung mencari. Tidak ada data contoh di sini.
-//   Berita   : GDELT, langsung dari browser (publik, tanpa kunci, CORS dibuka oleh GDELT)
+// Ambil data waktu pengunjung mencari. Tidak ada data contoh di sini.
+//   Berita   : arsip judul berita Indonesia dari GDELT di data/, dikumpulkan oleh tarik.py
 //   Komentar : YouTube Data API lewat /api/youtube, karena kuncinya harus disimpan di server
-const GDELT = "https://api.gdeltproject.org/api/v2";
-const JEDA = 5500; // GDELT membatasi kira-kira satu permintaan per 5 detik
-let terakhir = 0;
 
 export class GagalSumber extends Error {
   // detail: catatan teknis tiap percobaan, supaya penyebabnya bisa dilacak dari layar.
@@ -12,14 +9,6 @@ export class GagalSumber extends Error {
 
 const rapikan = (s) => (s ?? "").replace(/\s+/g, " ").trim();
 export const kunciTeks = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
-
-export function susunKueri(topik) {
-  // Buang tanda yang punya arti khusus di GDELT, tanda kutip untuk frasa tetap boleh.
-  let q = rapikan(topik.replace(/[“”]/g, '"').replace(/[^\p{L}\p{N}\s"-]/gu, " "));
-  if ((q.match(/"/g) ?? []).length % 2) q = q.replaceAll('"', "");
-  return q.replace(/(^|\s)-+/g, "$1").trim();
-}
 
 function bacaWaktu(s) {
   const m = /^(\d{4})(\d\d)(\d\d)T?(\d\d)(\d\d)(\d\d)Z?$/.exec(s ?? "");
@@ -29,111 +18,115 @@ function bacaWaktu(s) {
 
 const tautanAman = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; } };
 
-export function olahGdelt(teks) {
-  let j;
-  try { j = JSON.parse(teks); }
-  catch {
-    // GDELT kadang menyelipkan karakter kontrol atau garis miring yang bikin JSON-nya tidak sah.
-    try { j = JSON.parse(teks.replace(/[\u0000-\u001f]/g, " ").replace(/\\(?!["\\/bfnrtu])/g, "\\\\")); }
-    catch {
-      const pesan = rapikan(teks.replace(/<[^>]+>/g, " ")).slice(0, 160);
-      if (/limit requests/i.test(pesan)) throw new GagalSumber("GDELT lagi membatasi permintaan.", "Tunggu sekitar 10 detik, lalu coba lagi.");
-      if (/too short|too common|too long/i.test(pesan)) throw new GagalSumber("GDELT menolak kata kuncinya karena terlalu pendek, terlalu umum, atau terlalu panjang.", "Coba tambah satu kata yang lebih spesifik.");
-      throw new GagalSumber("Jawaban GDELT tidak bisa dibaca" + (pesan ? `: "${pesan}"` : "."), "Coba lagi sebentar lagi.");
-    }
-  }
-  const lihat = new Set(), butir = [];
-  let kembar = 0;
-  for (const a of j.articles ?? []) {
-    const judul = rapikan(a.title).replace(/ ([,.:;!?%)])/g, "$1");
-    const k = kunciTeks(judul);
-    if (!k) continue;
-    if (lihat.has(k)) { kembar++; continue; }
-    lihat.add(k);
-    butir.push({ teks: judul, kutipan: rapikan(a.sentence), sumber: a.domain ?? "", waktu: bacaWaktu(a.seendate), tautan: tautanAman(a.url) });
-  }
-  return { butir, kembar };
-}
-
 async function ambil(url, opsi = {}) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 30000);
   try { return await fetch(url, { ...opsi, signal: c.signal }); }
   finally { clearTimeout(t); }
 }
 
-// GDELT membatasi permintaan dengan kode 429, dan jawaban itu tidak membawa izin CORS. Akibatnya
-// browser cuma bilang "gagal", persis seperti koneksi putus. Jadi dua-duanya dicoba ulang dengan jeda.
-export const JEDA_ULANG = [12000, 25000];
-let diblokirHalaman = false; // true kalau tempat halaman ini dibuka (misalnya pratinjau aplikasi) melarang akses internet
-globalThis.document?.addEventListener("securitypolicyviolation", (e) => { if (/connect-src|default-src/.test(e.effectiveDirective)) diblokirHalaman = true; });
-const simpanan = new Map(); // jawaban yang sama dipakai lagi selama 15 menit, sesuai Cache-Control GDELT
+// Istilah yang artinya sama. Kalau dipakai, aplikasi menuliskannya di hasil supaya pengunjung tahu.
+const PADANAN = [
+  ["bbm", "bahan bakar minyak"], ["mbg", "makan bergizi gratis"], ["ikn", "ibu kota nusantara"], ["phk", "pemutusan hubungan kerja"],
+  ["umkm", "usaha mikro"], ["bansos", "bantuan sosial"], ["pilpres", "pemilihan presiden"], ["pilkada", "pemilihan kepala daerah"],
+  ["judol", "judi online"], ["pinjol", "pinjaman online"], ["ojol", "ojek online"], ["nataru", "natal dan tahun baru"],
+  ["krl", "commuter line"], ["miras", "minuman keras"], ["curanmor", "pencurian motor"],
+];
+const SPBU_SWASTA = ["swasta", "shell", "bp", "vivo"];
 
-async function panggilGdelt(nama, alamat, kabari, detail) {
-  const lama = simpanan.get(alamat);
-  if (lama && Date.now() - lama.waktu < 9e5) return lama.hasil;
-  for (let coba = 0; ; coba++) {
-    const sisa = terakhir + JEDA - Date.now();
-    if (sisa > 0) { kabari("Menunggu giliran, GDELT minta jeda 5 detik antar permintaan"); await tidur(sisa); }
-    kabari(`Mengambil berita dari GDELT (${nama})`);
-    terakhir = Date.now();
-    let catatan;
-    try {
-      const r = await ambil(alamat), teks = await r.text();
-      catatan = `kode ${r.status}, ${teks.length} huruf`;
-      if (r.ok && !/limit requests/i.test(teks.slice(0, 300))) {
-        detail.push({ nama, alamat, catatan });
-        const hasil = olahGdelt(teks);
-        simpanan.set(alamat, { waktu: Date.now(), hasil });
-        return hasil;
-      }
-      if (r.status !== 429 && r.status < 500 && !r.ok) { detail.push({ nama, alamat, catatan }); throw new GagalSumber(`GDELT menjawab dengan kode ${r.status}.`, "Coba kata lain.", detail); }
-    } catch (e) {
-      if (e instanceof GagalSumber) { e.detail = detail; throw e; }
-      catatan = e.name === "AbortError" ? "tidak dijawab dalam 30 detik" : `diblokir browser atau tidak tersambung (${e.message})`;
-    }
-    terakhir = Date.now();
-    detail.push({ nama, alamat, catatan });
-    await tidur(50);
-    if (diblokirHalaman) throw new GagalSumber("Halaman ini dibuka di pratinjau yang memblokir internet.", "Unduh berkasnya, lalu buka langsung di Chrome atau Edge.", detail);
-    if (globalThis.navigator?.onLine === false) throw new GagalSumber("Perangkat ini lagi tidak tersambung ke internet.", "Cek koneksinya, lalu coba lagi.", detail);
-    if (coba >= JEDA_ULANG.length) {
-      throw new GagalSumber("GDELT belum mau menjawab setelah 3 kali dicoba.",
-        "Biasanya karena GDELT lagi membatasi permintaan. Tunggu beberapa menit, lalu coba lagi. Kalau tautan di bawah bisa dibuka tapi pencarian tetap gagal, berarti halaman ini yang diblokir.", detail);
-    }
-    const jeda = JEDA_ULANG[coba];
-    kabari(`GDELT belum menjawab, dicoba lagi dalam ${Math.round(jeda / 1000)} detik (percobaan ${coba + 2} dari ${JEDA_ULANG.length + 1})`);
-    await tidur(jeda);
+// Topik jadi daftar syarat. Tiap syarat berisi pilihan kata, dan satu saja yang cocok sudah cukup.
+export function susunSyarat(topik) {
+  const frasa = [];
+  let sisa = " " + kunciTeks(topik.replace(/["“”]([^"“”]+)["“”]/g, (_, f) => { frasa.push(kunciTeks(f)); return " "; })) + " ";
+  const padanan = [], syarat = frasa.filter(Boolean).map((f) => [f]);
+  for (const pasangan of PADANAN) {
+    const kena = pasangan.find((p) => sisa.includes(` ${p} `));
+    if (!kena) continue;
+    sisa = sisa.replace(` ${kena} `, " "); syarat.push([kena, ...pasangan.filter((p) => p !== kena)]);
+    padanan.push(...pasangan.filter((p) => p !== kena));
   }
+  for (const kata of sisa.split(" ").filter(Boolean)) syarat.push([kata]);
+  const punya = (k) => syarat.find((s) => s.includes(k));
+  if (punya("swasta") && (punya("bbm") || punya("spbu"))) {
+    // Berita jarang menulis "BBM swasta", yang ditulis nama mereknya.
+    punya("swasta").splice(0, 1, ...SPBU_SWASTA); padanan.push(...SPBU_SWASTA.slice(1));
+    const jenis = punya("bbm") ?? punya("spbu");
+    for (const k of ["bbm", "spbu"]) if (!punya(k)) { jenis.push(k); padanan.push(k); }
+  }
+  return { syarat, padanan };
 }
 
-export function alamatGdelt(topik, rentang) {
-  const p = new URLSearchParams({ mode: "artlist", format: "json", sort: "datedesc" }), q = susunKueri(topik);
-  if (rentang === "3bulan") {
-    // DOC API mencari di terjemahan Inggris, makanya paling cocok untuk nama orang, lembaga, atau istilah.
-    p.set("query", `${q} sourcelang:indonesian`); p.set("maxrecords", "250"); p.set("timespan", "3months");
-    return `${GDELT}/doc/doc?${p}`;
-  }
-  // Context API mencari kata aslinya di isi berita berbahasa Indonesia, maksimal 72 jam ke belakang.
-  p.set("query", q); p.set("maxrecords", "200"); p.set("timespan", "72h"); p.set("searchlang", "indonesian");
-  return `${GDELT}/context/context?${p}`;
+const memuat = (isi, kata) => isi.includes(` ${kata} `);
+export const cocok = (isi, syarat) => syarat.every((s) => s.some((k) => memuat(isi, k)));
+
+let indeks = null;
+const hariTersimpan = new Map();
+
+async function ambilJson(alamat, opsi) {
+  let r;
+  try { r = await ambil(alamat, opsi); } catch { throw new GagalSumber("Arsip beritanya tidak bisa diunduh.", "Cek koneksi internet, lalu coba lagi."); }
+  if (!r.ok) throw new GagalSumber("Arsip beritanya belum ada di sini.", "Jalankan dulu python tarik.py, caranya ada di README.");
+  return r.json();
 }
 
-// Balikin juga rentang yang akhirnya dipakai: kalau 3 hari terlalu sepi, otomatis pindah ke 3 bulan.
-export async function ambilBerita(topik, rentang, kabari = () => {}, minimal = 20) {
-  if (susunKueri(topik).replace(/[^\p{L}\p{N}]/gu, "").length < 3) throw new GagalSumber("Topiknya terlalu pendek.", "Pakai minimal 3 huruf.");
-  const detail = [], NAMA = { "3hari": "3 hari terakhir", "3bulan": "3 bulan terakhir" };
-  const ambilRentang = (r) => panggilGdelt(NAMA[r], alamatGdelt(topik, r), kabari, detail);
-  if (rentang === "3bulan") return { ...(await ambilRentang("3bulan")), rentang, detail };
-  let pendek = null, galat = null;
-  try { pendek = await ambilRentang("3hari"); } catch (e) { galat = e; }
-  if (pendek && pendek.butir.length >= minimal) return { ...pendek, rentang, detail };
-  // Kalau GDELT-nya memang lagi tidak menjawab, jangan ditambah permintaan lagi.
-  if (galat && /belum mau menjawab/.test(galat.message)) throw galat;
-  try {
-    const panjang = await ambilRentang("3bulan");
-    if (!pendek || panjang.butir.length > pendek.butir.length) return { ...panjang, rentang: "3bulan", dialihkan: true, detail };
-  } catch (e) { if (!pendek?.butir.length) throw galat ?? e; }
-  return { ...(pendek ?? { butir: [], kembar: 0 }), rentang, detail };
+export async function infoArsip() { return (indeks ??= await ambilJson("data/index.json", { cache: "no-cache" })); }
+
+async function ambilHari(tgl) {
+  if (!hariTersimpan.has(tgl)) {
+    const versi = encodeURIComponent(indeks.hari[tgl].sampai);
+    hariTersimpan.set(tgl, (await ambilJson(`data/${tgl}.json?v=${versi}`)).map(([judul, url, jam, ringkas]) => ({
+      teks: judul, tautan: tautanAman(url), kutipan: ringkas, isi: ` ${kunciTeks(judul)} | ${kunciTeks(ringkas)} `,
+      waktu: new Date(`${tgl}T${jam.slice(0, 2)}:${jam.slice(2)}:00Z`), sumber: (/^https?:\/\/(?:www\.)?([^/]+)/.exec(url) ?? [])[1] ?? "",
+    })));
+  }
+  return hariTersimpan.get(tgl);
+}
+
+async function muat(hari, kabari) {
+  const tgl = Object.keys((await infoArsip()).hari).sort().reverse().slice(0, hari), isi = [];
+  let selesai = 0, berikut = 0;
+  const kerja = async () => {
+    while (berikut < tgl.length) {
+      const i = berikut++;
+      isi[i] = await ambilHari(tgl[i]);
+      kabari(`Membaca berita ${++selesai} dari ${tgl.length} hari`);
+    }
+  };
+  await Promise.all([1, 2, 3, 4].map(kerja));
+  return isi.flat();
+}
+
+function saring(semua, syarat) {
+  const lihat = new Set(), butir = [];
+  let kembar = 0;
+  for (const b of semua) {
+    if (!cocok(b.isi, syarat)) continue;
+    const k = b.isi.slice(0, b.isi.indexOf("|"));
+    if (lihat.has(k)) { kembar++; continue; }
+    lihat.add(k); butir.push(b);
+  }
+  return { butir, kembar };
+}
+
+// Kalau berita di rentang pendek kurang dari minimal, cari lagi di seluruh arsip. Kata kuncinya tidak pernah diubah
+// diam-diam: kalau tetap sepi, pengunjung ditawari kata yang memang ada beritanya.
+export async function ambilBerita(topik, hari, kabari = () => {}, minimal = 20) {
+  const { syarat, padanan } = susunSyarat(topik);
+  if (!syarat.length || syarat.every((s) => s[0].length < 2)) throw new GagalSumber("Topiknya terlalu pendek.", "Pakai minimal 2 huruf.");
+  const penuh = Object.keys((await infoArsip()).hari).length;
+  let pakai = Math.min(hari, penuh), semua = await muat(pakai, kabari), h = saring(semua, syarat);
+  if (h.butir.length < minimal && pakai < penuh) {
+    const semuaHari = await muat(penuh, kabari), luas = saring(semuaHari, syarat);
+    h = luas; semua = semuaHari; pakai = penuh;
+  }
+  const saran = [];
+  if (h.butir.length < minimal && syarat.length > 1) {
+    for (const s of syarat) {
+      const n = saring(semua, [s]).butir.length;
+      if (n >= minimal && !/^(yang|dan|di|ke|dari|untuk|soal|tentang|pada|oleh)$/.test(s[0])) saran.push({ kata: s[0], n });
+    }
+    saran.sort((a, b) => a.n - b.n);
+  }
+  return { ...h, hari: pakai, dialihkan: pakai > hari, padanan, saran, syarat };
 }
 
 export async function youtubeSiap() {

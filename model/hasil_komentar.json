@@ -125,11 +125,6 @@
    "akurasi": 0.7025,
    "f1_makro": 0.6837,
    "ditebak_netral": 0.0075
-  },
-  "judul_berita": {
-   "n": 6309,
-   "akurasi": 0.5091,
-   "f1_makro": 0.3528
   }
  }
 }

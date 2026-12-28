@@ -1,0 +1,28 @@
+# Tarik berita terbaru lalu terbitkan ulang halamannya di GitHub Pages.
+# Jalan kalau dipencet manual dari tab Actions. Buat jadwal otomatis, aktifkan dua baris "schedule" di bawah.
+name: Perbarui berita dan terbitkan
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: "15 */6 * * *"
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: { group: pages }
+jobs:
+  terbit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/cache@v4   # simpan arsip supaya berikutnya cuma mengambil yang baru
+        with: { path: docs/data, key: "data-${{ github.run_id }}", restore-keys: data- }
+      - run: python tarik.py
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: docs }
+      - id: pages
+        uses: actions/deploy-pages@v4

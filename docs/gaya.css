@@ -1,6 +1,6 @@
-:root{color-scheme:light dark;--latar:#f7f7f5;--kartu:#fff;--tinta:#1b1c1d;--redup:#5d6166;--garis:#d9dad6;--aksen:#1b1c1d;--aksen-teks:#fff;
---neg:#d9483b;--net:#b9bcc0;--pos:#2f74d0}
-@media (prefers-color-scheme:dark){:root{--latar:#121314;--kartu:#191919;--tinta:#ececea;--redup:#a4a8ad;--garis:#33363a;--aksen:#ececea;--aksen-teks:#121314;--neg:#e0604f;--net:#6d7278;--pos:#4a8be0}}
+:root{color-scheme:light dark;--latar:light-dark(#f7f7f5,#121314);--kartu:light-dark(#fff,#191919);--tinta:light-dark(#1b1c1d,#ececea);--redup:light-dark(#5d6166,#a4a8ad);--garis:light-dark(#d9dad6,#33363a);
+--aksen:var(--tinta);--aksen-teks:light-dark(#fff,#121314);--neg:light-dark(#d9483b,#e0604f);--net:light-dark(#b9bcc0,#6d7278);--pos:light-dark(#2f74d0,#4a8be0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--latar);color:var(--tinta);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -65,5 +65,5 @@ legend{float:none;margin:8px 0 0}
 }
 @media (max-width:420px){.cari{flex-direction:column}}
 @media (forced-colors:active){.batang span,i{forced-color-adjust:none}}
-details{margin-top:12px;font-size:.875rem;color:var(--redup)}
-summary{cursor:pointer;padding:4px 0}
+.tawaran{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tawaran .lagi{margin:0}

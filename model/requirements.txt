@@ -1,6 +1,6 @@
 numpy
 pandas
-openpyxl
 scikit-learn
 scipy
-torch  # cuma buat latih_lstm.py
+gensim
+torch  # cuma untuk latih_lstm.py

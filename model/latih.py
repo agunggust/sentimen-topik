@@ -1,11 +1,8 @@
-"""Latih dua model ringan lalu ekspor ke JSON supaya jalan langsung di browser.
+"""Latih model komentar dari SmSA (IndoNLU) lalu ekspor ke JSON supaya jalan di browser.
 
-berita   : judul berita (CNBC Indonesia, label manual)      -> dipakai buat judul dari GDELT
-komentar : ulasan dan komentar (SmSA, IndoNLU)              -> dipakai buat komentar YouTube
-
-Pakai: python latih.py            (DATA_DIR = folder tempat dataset di-clone, lihat README)
+    python latih.py      (DATA_DIR = folder dataset, lihat README)
 """
-import json, sys, warnings
+import json, warnings
 from pathlib import Path
 import numpy as np
 from scipy.sparse import hstack
@@ -54,23 +51,23 @@ def skor(y, p, lab=(0, 1, 2), ci=False):
         h["porsi_tebakan"] = np.round(np.bincount(p, minlength=3) / len(p), 4).tolist()
     return h
 
-TOPIK = ("bbm pertamina vaksin rupiah ihsg emas bank jokowi pajak listrik ekspor impor utang inflasi umkm bansos subsidi "
-         "pln garuda minyak batubara sawit china amerika banjir pesawat mobil properti buruh gaji startup investasi bumn "
-         "resesi saham asuransi").split()
+def simpan_model(nama, F, m, hasil):
+    """Tulis hasil uji, model JSON untuk browser, dan contoh untuk tes kesamaan Python vs JavaScript."""
+    (Path(__file__).parent / f"hasil_{nama}.json").write_text(json.dumps(hasil, indent=1))
+    q = lambda v: np.round(np.asarray(v) * 1000).astype(int).tolist()
+    model = {"nama": nama, "kata": F.k, "huruf": F.h, "idf": q(np.r_[F.a.idf_, F.b.idf_]),
+             "bobot": [q(r) for r in m.coef_], "bias": q(m.intercept_), "skala": 1000,
+             "skor": {k: hasil["terpilih"][k] for k in ("n", "akurasi", "f1_makro")}}
+    (WEB / f"model-{nama}.json").write_text(json.dumps(model, ensure_ascii=False, separators=(",", ":")))
+    # Kalimatnya bikinan sendiri, bukan isi dataset.
+    contoh = ["Harga BBM naik lagi, warga makin susah!!", "Pemerintah gelar rapat soal stok BBM di SPBU swasta", "pelayanannya bagus bgt, mantep \U0001F44D\U0001F44D",
+              "Gak jelas bgt kebijakannya @menteri https://t.co/x <br> kecewaaaa", "Ekspor tumbuh 12%, rupiah menguat", "ok", "", "\U0001F621\U0001F621", "Makasih pak, sangat membantu rakyat kecil"]
+    P = m.predict_proba(F.transform([bersih(t) for t in contoh]))
+    (WEB.parent / "tests" / f"paritas-{nama}.json").write_text(json.dumps([{"teks": t, "bersih": bersih(t), "p": np.round(p, 4).tolist()} for t, p in zip(contoh, P)], ensure_ascii=False, indent=1))
 
-def uji_topik(uji, p):
-    """Yang dipakai aplikasi adalah porsi per topik, jadi itu juga diuji: seberapa jauh porsi tebakan dari porsi label."""
-    baris = []
-    for t in TOPIK:
-        i = np.flatnonzero(uji.t.str.lower().str.contains(rf"\b{t}\b"))
-        if len(i) < 20: continue
-        a, b = (np.bincount(np.asarray(v)[i], minlength=3) for v in (uji.y, p))
-        baris.append({"topik": t, "n": len(i), "label": a.tolist(), "tebakan": b.tolist(), "selisih_porsi": round(float(np.abs(a - b).mean() / len(i)), 4), "teratas_sama": bool(a.argmax() == b.argmax())})
-    return {"jumlah_topik": len(baris), "rata_selisih_porsi": round(float(np.mean([b["selisih_porsi"] for b in baris])), 4),
-            "teratas_sama": sum(b["teratas_sama"] for b in baris), "rincian": baris}
 
-def main(nama):
-    latih, valid, uji = data.judul() if nama == "berita" else data.smsa()
+def main():
+    latih, valid, uji = data.smsa()
     X, Xv, Xu = ([bersih(t) for t in d.t] for d in (latih, valid, uji))
     F = Fitur().fit(X, latih.y); A, Av, Au = F.transform(X), F.transform(Xv), F.transform(Xu)
     kandidat = {"tebak kelas terbanyak": DummyClassifier(), "naive bayes": ComplementNB(),
@@ -81,29 +78,13 @@ def main(nama):
         hasil["kandidat"][n] = {"valid": skor(valid.y, m.predict(Av)), "uji": skor(uji.y, m.predict(Au))}
     m = kandidat["regresi logistik"]
     hasil["terpilih"] = skor(uji.y, m.predict(Au), ci=True)
-    if nama == "berita": hasil["per_topik"] = uji_topik(uji, m.predict(Au))
     luar = {}
-    if nama == "komentar":
-        for n, d in data.medsos().items():
-            p = m.predict(F.transform([bersih(t) for t in d.t]))
-            luar[n] = {**skor(d.y, p, (0, 2)), "ditebak_netral": round(float((p == 1).mean()), 4)}
-        d = data.judul()[2]; luar["judul_berita"] = skor(d.y, m.predict(F.transform([bersih(t) for t in d.t])))
-    else:
-        d = data.smsa()[2]; luar["smsa"] = skor(d.y, m.predict(F.transform([bersih(t) for t in d.t])))
+    for n, d in data.medsos().items():
+        p = m.predict(F.transform([bersih(t) for t in d.t]))
+        luar[n] = {**skor(d.y, p, (0, 2)), "ditebak_netral": round(float((p == 1).mean()), 4)}
     hasil["luar_domain"] = luar
-    (Path(__file__).parent / f"hasil_{nama}.json").write_text(json.dumps(hasil, indent=1))
-    q = lambda v: np.round(np.asarray(v) * 1000).astype(int).tolist()
-    model = {"nama": nama, "kata": F.k, "huruf": F.h, "idf": q(np.r_[F.a.idf_, F.b.idf_]),
-             "bobot": [q(r) for r in m.coef_], "bias": q(m.intercept_), "skala": 1000,
-             "skor": {k: hasil["terpilih"][k] for k in ("n", "akurasi", "f1_makro")}}
-    (WEB / f"model-{nama}.json").write_text(json.dumps(model, ensure_ascii=False, separators=(",", ":")))
-    # Contoh prediksi buat tes kesamaan Python vs JavaScript. Kalimatnya bikinan sendiri, bukan isi dataset.
-    contoh = ["Harga BBM naik lagi, warga makin susah!!", "Pemerintah gelar rapat soal stok BBM di SPBU swasta", "pelayanannya bagus bgt, mantep 👍👍",
-              "Gak jelas bgt kebijakannya @menteri https://t.co/x <br> kecewaaaa", "Ekspor tumbuh 12%, rupiah menguat", "ok", "", "😡😡", "Makasih pak, sangat membantu rakyat kecil"]
-    P = m.predict_proba(F.transform([bersih(t) for t in contoh]))
-    (Path(__file__).parent.parent / "tests" / f"paritas-{nama}.json").write_text(json.dumps([{"teks": t, "bersih": bersih(t), "p": np.round(p, 4).tolist()} for t, p in zip(contoh, P)], ensure_ascii=False, indent=1))
-    print(json.dumps(hasil))
-    for t, p in zip(contoh, P): print(np.round(p, 2), t)
+    simpan_model("komentar", F, m, hasil)
+    print(json.dumps(hasil, indent=1))
 
-if __name__ == "__main__":
-    for n in sys.argv[1:] or ("berita", "komentar"): main(n)
+
+if __name__ == "__main__": main()

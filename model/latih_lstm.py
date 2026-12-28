@@ -1,15 +1,15 @@
 """BiLSTM pembanding (metode yang sama keluarganya dengan skripsi, tapi model baru).
-Pakai: python latih_lstm.py komentar|berita"""
-import collections, json, random, sys, time
+Pakai: python latih_lstm.py"""
+import collections, json, random, time
 import numpy as np, torch
 from torch import nn
 from sklearn.metrics import accuracy_score, f1_score
 from teks import token
 import data
 
-mode = sys.argv[1]; EPOCH = 10
+EPOCH = 10
 torch.manual_seed(0); random.seed(0); torch.set_num_threads(2)
-latih, valid, uji = data.smsa() if mode == "komentar" else data.judul()
+latih, valid, uji = data.smsa()
 T = [token(t) for t in latih.t]
 hit = collections.Counter(w for t in T for w in t)
 V = {w: i + 2 for i, w in enumerate(sorted(w for w, c in hit.items() if c > 1))}
@@ -32,7 +32,7 @@ class BiLSTM(nn.Module):
         return s.o(s.d(torch.cat([(h * m).sum(1) / m.sum(1), (h * m - 1e4 * (1 - m)).amax(1)], 1)))
 
 y = torch.tensor(latih.y.values)
-bobot = (len(y) / (3 * torch.bincount(y).float())) ** (1 if mode == "komentar" else .5)
+bobot = (len(y) / (3 * torch.bincount(y).float()))
 
 def bikin_batch():
     """Acak dulu, baru urutkan panjang per 1280 baris. Kalau diurutkan total, isi batch jadi berat sebelah."""
@@ -60,8 +60,8 @@ for ep in range(EPOCH):
     if f > terbaik: terbaik, bobot_terbaik = f, {k: v.clone() for k, v in net.state_dict().items()}
 net.load_state_dict(bobot_terbaik)
 hasil = {"parameter": sum(p.numel() for p in net.parameters())}
-sets = {"valid": valid, "uji": uji, **(data.medsos() if mode == "komentar" else {})}
+sets = {"valid": valid, "uji": uji, **data.medsos()}
 for n, d in sets.items():
     p = tebak(d.t); lab = sorted(set(d.y))
     hasil[n] = {"akurasi": round(accuracy_score(d.y, p), 4), "f1_makro": round(f1_score(d.y, p, average="macro", labels=lab), 4)}
-json.dump(hasil, open(__file__.replace("latih_lstm.py", f"hasil_lstm_{mode}.json"), "w"), indent=1); print(hasil)
+json.dump(hasil, open(__file__.replace("latih_lstm.py", "hasil_lstm_komentar.json"), "w"), indent=1); print(hasil)
