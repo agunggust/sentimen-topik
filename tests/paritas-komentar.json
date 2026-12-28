@@ -1,0 +1,83 @@
+[
+ {
+  "teks": "Harga BBM naik lagi, warga makin susah!!",
+  "bersih": "harga bbm naik lagi warga makin susah ! !",
+  "p": [
+   0.874,
+   0.0029,
+   0.1231
+  ]
+ },
+ {
+  "teks": "Pemerintah gelar rapat soal stok BBM di SPBU swasta",
+  "bersih": "pemerintah gelar rapat soal stok bbm di spbu swasta",
+  "p": [
+   0.2104,
+   0.7719,
+   0.0177
+  ]
+ },
+ {
+  "teks": "pelayanannya bagus bgt, mantep 👍👍",
+  "bersih": "pelayanan nya bagus banget mantap 👍 👍",
+  "p": [
+   0.0016,
+   0.0,
+   0.9984
+  ]
+ },
+ {
+  "teks": "Gak jelas bgt kebijakannya @menteri https://t.co/x <br> kecewaaaa",
+  "bersih": "tidak jelas banget kebijakan nya kecewa",
+  "p": [
+   0.9924,
+   0.0006,
+   0.007
+  ]
+ },
+ {
+  "teks": "Ekspor tumbuh 12%, rupiah menguat",
+  "bersih": "ekspor tumbuh rupiah menguat",
+  "p": [
+   0.2735,
+   0.493,
+   0.2335
+  ]
+ },
+ {
+  "teks": "ok",
+  "bersih": "ok",
+  "p": [
+   0.3023,
+   0.4627,
+   0.235
+  ]
+ },
+ {
+  "teks": "",
+  "bersih": "",
+  "p": [
+   0.2221,
+   0.5913,
+   0.1866
+  ]
+ },
+ {
+  "teks": "😡😡",
+  "bersih": "😡 😡",
+  "p": [
+   0.2221,
+   0.5913,
+   0.1866
+  ]
+ },
+ {
+  "teks": "Makasih pak, sangat membantu rakyat kecil",
+  "bersih": "terima kasih pak sangat membantu rakyat kecil",
+  "p": [
+   0.0238,
+   0.006,
+   0.9702
+  ]
+ }
+]

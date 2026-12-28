@@ -1,0 +1,512 @@
+{
+ "data": {
+  "latih": 22080,
+  "valid": 3154,
+  "uji": 6309
+ },
+ "kandidat": {
+  "tebak kelas terbanyak": {
+   "valid": {
+    "n": 3154,
+    "akurasi": 0.7733,
+    "f1_makro": 0.2907
+   },
+   "uji": {
+    "n": 6309,
+    "akurasi": 0.7416,
+    "f1_makro": 0.2839
+   }
+  },
+  "naive bayes": {
+   "valid": {
+    "n": 3154,
+    "akurasi": 0.8393,
+    "f1_makro": 0.7307
+   },
+   "uji": {
+    "n": 6309,
+    "akurasi": 0.8149,
+    "f1_makro": 0.7109
+   }
+  },
+  "svm linear": {
+   "valid": {
+    "n": 3154,
+    "akurasi": 0.8881,
+    "f1_makro": 0.7829
+   },
+   "uji": {
+    "n": 6309,
+    "akurasi": 0.8535,
+    "f1_makro": 0.7314
+   }
+  },
+  "regresi logistik": {
+   "valid": {
+    "n": 3154,
+    "akurasi": 0.8855,
+    "f1_makro": 0.7781
+   },
+   "uji": {
+    "n": 6309,
+    "akurasi": 0.8505,
+    "f1_makro": 0.7287
+   }
+  }
+ },
+ "terpilih": {
+  "n": 6309,
+  "akurasi": 0.8505,
+  "f1_makro": 0.7287,
+  "f1_ci95": [
+   0.7124,
+   0.7436
+  ],
+  "f1_per_kelas": [
+   0.5892,
+   0.9138,
+   0.6832
+  ],
+  "matriks": [
+   [
+    370,
+    328,
+    59
+   ],
+   [
+    79,
+    4418,
+    182
+   ],
+   [
+    50,
+    245,
+    578
+   ]
+  ],
+  "porsi_asli": [
+   0.12,
+   0.7416,
+   0.1384
+  ],
+  "porsi_tebakan": [
+   0.0791,
+   0.7911,
+   0.1298
+  ]
+ },
+ "per_topik": {
+  "jumlah_topik": 25,
+  "rata_selisih_porsi": 0.0378,
+  "teratas_sama": 25,
+  "rincian": [
+   {
+    "topik": "bbm",
+    "n": 63,
+    "label": [
+     0,
+     63,
+     0
+    ],
+    "tebakan": [
+     0,
+     63,
+     0
+    ],
+    "selisih_porsi": 0.0,
+    "teratas_sama": true
+   },
+   {
+    "topik": "pertamina",
+    "n": 123,
+    "label": [
+     1,
+     122,
+     0
+    ],
+    "tebakan": [
+     0,
+     123,
+     0
+    ],
+    "selisih_porsi": 0.0054,
+    "teratas_sama": true
+   },
+   {
+    "topik": "vaksin",
+    "n": 499,
+    "label": [
+     42,
+     240,
+     217
+    ],
+    "tebakan": [
+     15,
+     287,
+     197
+    ],
+    "selisih_porsi": 0.0628,
+    "teratas_sama": true
+   },
+   {
+    "topik": "rupiah",
+    "n": 183,
+    "label": [
+     70,
+     33,
+     80
+    ],
+    "tebakan": [
+     62,
+     40,
+     81
+    ],
+    "selisih_porsi": 0.0291,
+    "teratas_sama": true
+   },
+   {
+    "topik": "ihsg",
+    "n": 271,
+    "label": [
+     99,
+     12,
+     160
+    ],
+    "tebakan": [
+     93,
+     26,
+     152
+    ],
+    "selisih_porsi": 0.0344,
+    "teratas_sama": true
+   },
+   {
+    "topik": "emas",
+    "n": 140,
+    "label": [
+     37,
+     65,
+     38
+    ],
+    "tebakan": [
+     23,
+     77,
+     40
+    ],
+    "selisih_porsi": 0.0667,
+    "teratas_sama": true
+   },
+   {
+    "topik": "bank",
+    "n": 114,
+    "label": [
+     8,
+     96,
+     10
+    ],
+    "tebakan": [
+     6,
+     99,
+     9
+    ],
+    "selisih_porsi": 0.0175,
+    "teratas_sama": true
+   },
+   {
+    "topik": "jokowi",
+    "n": 268,
+    "label": [
+     7,
+     208,
+     53
+    ],
+    "tebakan": [
+     7,
+     220,
+     41
+    ],
+    "selisih_porsi": 0.0299,
+    "teratas_sama": true
+   },
+   {
+    "topik": "pajak",
+    "n": 38,
+    "label": [
+     6,
+     31,
+     1
+    ],
+    "tebakan": [
+     8,
+     28,
+     2
+    ],
+    "selisih_porsi": 0.0526,
+    "teratas_sama": true
+   },
+   {
+    "topik": "listrik",
+    "n": 108,
+    "label": [
+     0,
+     102,
+     6
+    ],
+    "tebakan": [
+     0,
+     102,
+     6
+    ],
+    "selisih_porsi": 0.0,
+    "teratas_sama": true
+   },
+   {
+    "topik": "ekspor",
+    "n": 39,
+    "label": [
+     2,
+     29,
+     8
+    ],
+    "tebakan": [
+     1,
+     33,
+     5
+    ],
+    "selisih_porsi": 0.0684,
+    "teratas_sama": true
+   },
+   {
+    "topik": "impor",
+    "n": 43,
+    "label": [
+     6,
+     37,
+     0
+    ],
+    "tebakan": [
+     4,
+     35,
+     4
+    ],
+    "selisih_porsi": 0.062,
+    "teratas_sama": true
+   },
+   {
+    "topik": "utang",
+    "n": 38,
+    "label": [
+     9,
+     26,
+     3
+    ],
+    "tebakan": [
+     5,
+     33,
+     0
+    ],
+    "selisih_porsi": 0.1228,
+    "teratas_sama": true
+   },
+   {
+    "topik": "umkm",
+    "n": 62,
+    "label": [
+     0,
+     61,
+     1
+    ],
+    "tebakan": [
+     0,
+     55,
+     7
+    ],
+    "selisih_porsi": 0.0645,
+    "teratas_sama": true
+   },
+   {
+    "topik": "bansos",
+    "n": 42,
+    "label": [
+     0,
+     37,
+     5
+    ],
+    "tebakan": [
+     1,
+     39,
+     2
+    ],
+    "selisih_porsi": 0.0476,
+    "teratas_sama": true
+   },
+   {
+    "topik": "pln",
+    "n": 52,
+    "label": [
+     0,
+     52,
+     0
+    ],
+    "tebakan": [
+     0,
+     52,
+     0
+    ],
+    "selisih_porsi": 0.0,
+    "teratas_sama": true
+   },
+   {
+    "topik": "garuda",
+    "n": 20,
+    "label": [
+     0,
+     18,
+     2
+    ],
+    "tebakan": [
+     0,
+     19,
+     1
+    ],
+    "selisih_porsi": 0.0333,
+    "teratas_sama": true
+   },
+   {
+    "topik": "minyak",
+    "n": 58,
+    "label": [
+     15,
+     22,
+     21
+    ],
+    "tebakan": [
+     9,
+     30,
+     19
+    ],
+    "selisih_porsi": 0.092,
+    "teratas_sama": true
+   },
+   {
+    "topik": "china",
+    "n": 234,
+    "label": [
+     18,
+     190,
+     26
+    ],
+    "tebakan": [
+     21,
+     182,
+     31
+    ],
+    "selisih_porsi": 0.0228,
+    "teratas_sama": true
+   },
+   {
+    "topik": "pesawat",
+    "n": 47,
+    "label": [
+     0,
+     47,
+     0
+    ],
+    "tebakan": [
+     0,
+     47,
+     0
+    ],
+    "selisih_porsi": 0.0,
+    "teratas_sama": true
+   },
+   {
+    "topik": "mobil",
+    "n": 118,
+    "label": [
+     7,
+     104,
+     7
+    ],
+    "tebakan": [
+     5,
+     107,
+     6
+    ],
+    "selisih_porsi": 0.0169,
+    "teratas_sama": true
+   },
+   {
+    "topik": "gaji",
+    "n": 56,
+    "label": [
+     0,
+     56,
+     0
+    ],
+    "tebakan": [
+     0,
+     55,
+     1
+    ],
+    "selisih_porsi": 0.0119,
+    "teratas_sama": true
+   },
+   {
+    "topik": "investasi",
+    "n": 101,
+    "label": [
+     2,
+     93,
+     6
+    ],
+    "tebakan": [
+     1,
+     96,
+     4
+    ],
+    "selisih_porsi": 0.0198,
+    "teratas_sama": true
+   },
+   {
+    "topik": "bumn",
+    "n": 58,
+    "label": [
+     0,
+     56,
+     2
+    ],
+    "tebakan": [
+     2,
+     51,
+     5
+    ],
+    "selisih_porsi": 0.0575,
+    "teratas_sama": true
+   },
+   {
+    "topik": "saham",
+    "n": 341,
+    "label": [
+     32,
+     237,
+     72
+    ],
+    "tebakan": [
+     33,
+     223,
+     85
+    ],
+    "selisih_porsi": 0.0274,
+    "teratas_sama": true
+   }
+  ]
+ },
+ "luar_domain": {
+  "smsa": {
+   "n": 500,
+   "akurasi": 0.186,
+   "f1_makro": 0.1166
+  }
+ }
+}

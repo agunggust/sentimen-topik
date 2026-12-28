@@ -1,0 +1,11 @@
+{
+ "parameter": 858263,
+ "valid": {
+  "akurasi": 0.883,
+  "f1_makro": 0.7684
+ },
+ "uji": {
+  "akurasi": 0.8456,
+  "f1_makro": 0.7238
+ }
+}

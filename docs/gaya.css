@@ -1,0 +1,67 @@
+:root{color-scheme:light dark;--latar:#f7f7f5;--kartu:#fff;--tinta:#1b1c1d;--redup:#5d6166;--garis:#d9dad6;--aksen:#1b1c1d;--aksen-teks:#fff;
+--neg:#d9483b;--net:#b9bcc0;--pos:#2f74d0}
+@media (prefers-color-scheme:dark){:root{--latar:#121314;--kartu:#191919;--tinta:#ececea;--redup:#a4a8ad;--garis:#33363a;--aksen:#ececea;--aksen-teks:#121314;--neg:#e0604f;--net:#6d7278;--pos:#4a8be0}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--latar);color:var(--tinta);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:40px 20px 64px}
+header p{margin:6px 0 0;color:var(--redup);max-width:58ch}
+h1{font-size:1.6rem;line-height:1.2;margin:0;letter-spacing:-.01em}
+h2{font-size:1.05rem;margin:0 0 8px}
+a{color:inherit;text-underline-offset:3px}
+form{margin:28px 0 0}
+form>label{display:block;font-weight:600;margin-bottom:6px}
+.cari{display:flex;gap:8px}
+input[type=search]{flex:1;min-width:0;font:inherit;font-size:1.1rem;padding:12px 14px;border:1px solid var(--garis);border-radius:8px;background:var(--kartu);color:inherit}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 20px;background:var(--aksen);color:var(--aksen-teks);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--pos);outline-offset:2px}
+#hasil:focus{outline:none}
+.pilihan{display:flex;flex-wrap:wrap;gap:4px 36px;margin-top:14px}
+fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}
+legend{float:left;font-weight:600;padding:0;margin-right:14px}
+fieldset label{padding:8px 0;cursor:pointer}
+input[type=radio],input[type=checkbox]{accent-color:var(--pos);width:18px;height:18px;margin:0 6px 0 0;vertical-align:-3px}
+fieldset label:has(:disabled){color:var(--redup);cursor:default}
+.kecil{font-size:.875rem;color:var(--redup)}
+#ket-sumber{margin:4px 0 0;max-width:75ch}
+#status{margin:28px 0 0;color:var(--redup)}
+#gagal{margin:28px 0 0;padding:16px 18px;border:1px solid var(--garis);border-radius:8px;background:var(--kartu)}
+#gagal p{margin:4px 0 0}
+#hasil{margin-top:32px;padding:26px 24px;background:var(--kartu);border:1px solid var(--garis);border-radius:10px}
+.vonis{font-size:clamp(1.55rem,5vw,2.3rem);line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lingkup{margin:8px 0 0;color:var(--redup);max-width:75ch}
+.batang{display:flex;gap:2px;height:28px;margin:24px 0 0}
+.batang span{min-width:3px}
+.batang span:first-child{border-radius:4px 0 0 4px}.batang span:last-child{border-radius:0 4px 4px 0}.batang span:only-child{border-radius:4px}
+.k0{background:var(--neg)}.k1{background:var(--net)}.k2{background:var(--pos)}
+.kolom{display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px;margin-top:16px}
+.angka{margin:0}
+.angka .nama{display:flex;align-items:center;gap:8px;font-weight:600}
+.angka i{width:12px;height:12px;border-radius:3px;flex:none}
+.angka b{display:block;font-size:1.7rem;line-height:1.25;font-variant-numeric:tabular-nums}
+.saring{display:block;margin:22px 0 0;cursor:pointer}
+.contoh{margin-top:26px;padding-top:22px;border-top:1px solid var(--garis)}
+.contoh .kolom{margin-top:0}
+.contoh h3{font-size:1rem;margin:0;display:flex;gap:8px;align-items:center}
+.contoh h3 i{width:12px;height:12px;border-radius:3px}
+ul{list-style:none;margin:0;padding:0}
+li{padding:12px 0;border-bottom:1px solid var(--garis);overflow-wrap:anywhere}
+li:last-child{border-bottom:0}
+li a,li .teks{font-weight:500;text-decoration-color:var(--garis)}
+li .kutipan{margin:4px 0 0;font-size:.875rem;color:var(--redup);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+li .asal{margin:4px 0 0;font-size:.8125rem;color:var(--redup)}
+.lagi{background:none;color:inherit;border:1px solid var(--garis);padding:9px 14px;font-weight:500;margin-top:6px}
+.catatan{margin-top:40px;max-width:75ch}
+.catatan p{margin:0 0 10px}
+@media (max-width:720px){
+main{padding:24px 16px 48px}
+#hasil{padding:20px 16px}
+.kolom{gap:0 12px}
+fieldset{width:100%}
+legend{float:none;margin:8px 0 0}
+.angka b{font-size:1.4rem}
+.contoh .kolom{grid-template-columns:1fr;gap:26px}
+}
+@media (max-width:420px){.cari{flex-direction:column}}
+@media (forced-colors:active){.batang span,i{forced-color-adjust:none}}

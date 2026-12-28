@@ -1,0 +1,31 @@
+{
+ "parameter": 964863,
+ "valid": {
+  "akurasi": 0.8476,
+  "f1_makro": 0.7607
+ },
+ "uji": {
+  "akurasi": 0.756,
+  "f1_makro": 0.6558
+ },
+ "pilkada_DKI_2017": {
+  "akurasi": 0.5433,
+  "f1_makro": 0.5865
+ },
+ "cellular_service_provider": {
+  "akurasi": 0.69,
+  "f1_makro": 0.6735
+ },
+ "tayangan_tv": {
+  "akurasi": 0.71,
+  "f1_makro": 0.7252
+ },
+ "opini_film": {
+  "akurasi": 0.77,
+  "f1_makro": 0.7862
+ },
+ "instagram_cyberbullying": {
+  "akurasi": 0.6925,
+  "f1_makro": 0.6782
+ }
+}

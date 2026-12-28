@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentimen Topik</title>
+<meta name="description" content="Tulis topik, lihat nada berita dan komentarnya: positif, netral, atau negatif.">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Sentimen Topik</h1>
+    <p>Tulis topik apa saja. Datanya ditarik saat itu juga, lalu dinilai positif, netral, atau negatif.</p>
+  </header>
+
+  <form id="form">
+    <label for="topik">Topik</label>
+    <div class="cari">
+      <input id="topik" name="topik" type="search" maxlength="100" autocomplete="off" placeholder="misalnya: bbm swasta" required>
+      <button type="submit" id="kirim">Analisis</button>
+    </div>
+    <div class="pilihan">
+      <fieldset>
+        <legend>Sumber</legend>
+        <label><input type="radio" name="sumber" value="berita" checked> Judul berita</label>
+        <label><input type="radio" name="sumber" value="komentar" id="r-komentar" disabled> Komentar YouTube</label>
+      </fieldset>
+      <fieldset id="f-rentang">
+        <legend>Rentang</legend>
+        <label><input type="radio" name="rentang" value="3hari" checked> 3 hari terakhir</label>
+        <label><input type="radio" name="rentang" value="3bulan"> 3 bulan terakhir</label>
+      </fieldset>
+    </div>
+    <p class="kecil" id="ket-sumber"></p>
+  </form>
+
+  <p id="status" role="status" aria-live="polite" hidden></p>
+  <section id="gagal" role="alert" hidden></section>
+  <section id="hasil" tabindex="-1" hidden></section>
+
+  <section class="catatan">
+    <h2>Cara baca hasilnya</h2>
+    <p><b>Judul berita bukan pendapat masyarakat.</b> Yang dinilai adalah nada judul yang ditulis media. Untuk pendapat orang, pakai komentar YouTube, itu pun cuma mewakili orang yang berkomentar di beberapa video teratas.</p>
+    <p id="ket-model"></p>
+    <p class="kecil">Berita: <a href="https://www.gdeltproject.org/" rel="noopener">GDELT Project</a>. Komentar: YouTube, tunduk pada <a href="https://www.youtube.com/t/terms" rel="noopener">Ketentuan Layanan YouTube</a> dan <a href="https://policies.google.com/privacy" rel="noopener">Kebijakan Privasi Google</a>. Penilaian sentimen dibuat oleh aplikasi ini, bukan oleh GDELT atau YouTube. Topik dan hasil pencarian tidak disimpan.</p>
+  </section>
+</main>
+<script type="module" src="aplikasi.js"></script>
+</body>
+</html>

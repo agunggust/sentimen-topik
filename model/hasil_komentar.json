@@ -1,0 +1,135 @@
+{
+ "data": {
+  "latih": 10919,
+  "valid": 1260,
+  "uji": 500
+ },
+ "kandidat": {
+  "tebak kelas terbanyak": {
+   "valid": {
+    "n": 1260,
+    "akurasi": 0.5833,
+    "f1_makro": 0.2456
+   },
+   "uji": {
+    "n": 500,
+    "akurasi": 0.416,
+    "f1_makro": 0.1959
+   }
+  },
+  "naive bayes": {
+   "valid": {
+    "n": 1260,
+    "akurasi": 0.8429,
+    "f1_makro": 0.7865
+   },
+   "uji": {
+    "n": 500,
+    "akurasi": 0.668,
+    "f1_makro": 0.6141
+   }
+  },
+  "svm linear": {
+   "valid": {
+    "n": 1260,
+    "akurasi": 0.8913,
+    "f1_makro": 0.8572
+   },
+   "uji": {
+    "n": 500,
+    "akurasi": 0.818,
+    "f1_makro": 0.7698
+   }
+  },
+  "regresi logistik": {
+   "valid": {
+    "n": 1260,
+    "akurasi": 0.8849,
+    "f1_makro": 0.8494
+   },
+   "uji": {
+    "n": 500,
+    "akurasi": 0.816,
+    "f1_makro": 0.7665
+   }
+  }
+ },
+ "terpilih": {
+  "n": 500,
+  "akurasi": 0.816,
+  "f1_makro": 0.7665,
+  "f1_ci95": [
+   0.725,
+   0.8062
+  ],
+  "f1_per_kelas": [
+   0.8553,
+   0.5957,
+   0.8486
+  ],
+  "matriks": [
+   [
+    195,
+    2,
+    7
+   ],
+   [
+    29,
+    42,
+    17
+   ],
+   [
+    28,
+    9,
+    171
+   ]
+  ],
+  "porsi_asli": [
+   0.408,
+   0.176,
+   0.416
+  ],
+  "porsi_tebakan": [
+   0.504,
+   0.106,
+   0.39
+  ]
+ },
+ "luar_domain": {
+  "pilkada_DKI_2017": {
+   "n": 900,
+   "akurasi": 0.4067,
+   "f1_makro": 0.4978,
+   "ditebak_netral": 0.42
+  },
+  "cellular_service_provider": {
+   "n": 300,
+   "akurasi": 0.6667,
+   "f1_makro": 0.704,
+   "ditebak_netral": 0.1533
+  },
+  "tayangan_tv": {
+   "n": 400,
+   "akurasi": 0.655,
+   "f1_makro": 0.7088,
+   "ditebak_netral": 0.1875
+  },
+  "opini_film": {
+   "n": 200,
+   "akurasi": 0.76,
+   "f1_makro": 0.7606,
+   "ditebak_netral": 0.025
+  },
+  "instagram_cyberbullying": {
+   "n": 400,
+   "akurasi": 0.7025,
+   "f1_makro": 0.6837,
+   "ditebak_netral": 0.0075
+  },
+  "judul_berita": {
+   "n": 6309,
+   "akurasi": 0.5091,
+   "f1_makro": 0.3528
+  }
+ }
+}
