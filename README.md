@@ -2,6 +2,8 @@
 
 Tulis satu topik, aplikasi mencari judul berita Indonesia tentang topik itu, lalu menghitung berapa yang positif, netral, dan negatif. Pencarian dan model sentimennya jalan di browser, tanpa kunci API.
 
+**Coba langsung:** https://agunggust.github.io/sentimen-topik/
+
 Proyek ini lanjutan dari topik skripsi saya, analisis sentimen terhadap kebijakan pembatasan stok BBM di SPBU swasta dengan LSTM. Skripsi itu meneliti satu kebijakan. Aplikasi ini memperluas pertanyaannya ke topik apa pun. **Model di sini dilatih baru dan bukan model skripsi.**
 
 ## Hasil utama
@@ -83,7 +85,7 @@ Buka http://localhost:8000. Jalankan `tarik.py` lagi kapan pun untuk mengambil b
 
 ### Taruh online
 
-`.github/workflows/perbarui.yml` menarik berita dan menerbitkan halamannya ke GitHub Pages. Alurnya jalan otomatis tiap 6 jam, atau manual dari tab Actions. Supaya halamannya terbit, buka Settings > Pages dan pilih sumber "GitHub Actions". Sebelum itu, beritanya tetap ditarik tapi langkah terbitnya dilewati. Di repo publik, GitHub mematikan jadwal kalau 60 hari tidak ada aktivitas.
+`.github/workflows/perbarui.yml` menarik berita dan menerbitkan halamannya ke GitHub Pages. Alurnya jalan otomatis tiap 6 jam, atau manual dari tab Actions. Hasilnya ada di https://agunggust.github.io/sentimen-topik/. Kalau repo ini di-fork, buka Settings > Pages dan pilih sumber "GitHub Actions" dulu. Selama Pages belum nyala, beritanya tetap ditarik tapi langkah terbitnya dilewati. Di repo publik, GitHub mematikan jadwal kalau 60 hari tidak ada aktivitas.
 
 ### Komentar YouTube (opsional)
 
